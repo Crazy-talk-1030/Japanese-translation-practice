@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日语单词练习（入门）</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <h1>日语单词练习（入门）</h1>
+        <p class="subtitle">看日语单词，输入罗马音练习</p>
+      </div>
+      <div class="header-badge">本地离线可用</div>
+    </header>
+
+    <nav class="page-nav" aria-label="页面切换">
+      <button type="button" class="nav-btn active" data-page-target="page-practice" aria-controls="page-practice" aria-selected="true">练习</button>
+      <button type="button" class="nav-btn" data-page-target="page-wordbank" aria-controls="page-wordbank" aria-selected="false">词库管理</button>
+      <button type="button" class="nav-btn" data-page-target="page-wrongbook" aria-controls="page-wrongbook" aria-selected="false">错题本</button>
+    </nav>
+
+    <main class="pages">
+      <section id="page-practice" class="page active" aria-labelledby="quiz-title">
+        <div class="card page-card">
+          <div class="card-top">
+            <div>
+              <h2 id="quiz-title" class="section-title">当前练习</h2>
+              <p class="hint section-hint">输入罗马音后按回车提交。答错会记录到错题本。</p>
+            </div>
+            <div class="toggles">
+              <label class="toggle">
+                <input type="checkbox" id="toggle-kana" checked>
+                <span>显示假名</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="toggle-cn" checked>
+                <span>显示中文</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="practice-layout">
+            <div class="word-area">
+              <div class="word-jp-wrap">
+                <div id="word-jp" class="word-jp" lang="ja">加载中...</div>
+              </div>
+              <div class="word-sub">
+                <div id="word-kana" class="word-kana" lang="ja"></div>
+                <div id="word-cn" class="word-cn"></div>
+              </div>
+            </div>
+
+            <div class="answer-area">
+              <label class="input-label" for="answer-input">输入罗马音</label>
+              <div class="input-row">
+                <input id="answer-input" class="answer-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：taberu（按回车提交）">
+              </div>
+              <p id="feedback" class="feedback" aria-live="polite"></p>
+              <div id="answer-diff" class="answer-diff hidden" aria-live="polite"></div>
+              <p id="status-msg" class="status-msg" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-wordbank" class="page" aria-labelledby="wordbank-title" hidden>
+        <div class="card page-card">
+          <div class="card-top">
+            <div>
+              <h2 id="wordbank-title" class="section-title">词库管理</h2>
+              <p class="hint section-hint">默认使用内置入门词库。你可以导入 JSON 词库（格式：[{"jp","kana","romaji","cn"}]）。</p>
+            </div>
+            <div class="meta-pill">当前词库：<span id="word-count">0</span> 个</div>
+          </div>
+
+          <div class="form-grid">
+            <label class="file-label">
+              <span>导入模式</span>
+              <select id="import-words-mode" class="select">
+                <option value="add">添加（去重）</option>
+                <option value="replace">替换</option>
+              </select>
+            </label>
+
+            <label class="file-label file-label-grow">
+              <span>词库 JSON 文件</span>
+              <input id="import-words-input" type="file" accept=".json,application/json">
+            </label>
+          </div>
+
+          <div class="toolbar">
+            <button id="import-words-btn" class="btn primary" type="button">导入词库</button>
+            <button id="reset-words-btn" class="btn" type="button">恢复默认词库</button>
+          </div>
+
+          <p id="wordbank-msg" class="hint message-line"></p>
+
+          <div class="note-box">
+            <p class="note-title">说明</p>
+            <ul class="note-list">
+              <li>“添加”会按 <code>jp + kana</code> 去重，重复词条会跳过。</li>
+              <li>“替换”会用导入文件覆盖当前词库。</li>
+              <li>“恢复默认词库”会恢复内置入门词库。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-wrongbook" class="page" aria-labelledby="wrong-title" hidden>
+        <div class="card page-card">
+          <div class="card-top">
+            <div>
+              <h2 id="wrong-title" class="section-title">错题本</h2>
+              <p class="hint section-hint">错题会保存在当前浏览器本地（localStorage）。导入时会与现有记录合并累计。</p>
+            </div>
+            <div class="meta-pill">错题数：<span id="wrong-count">0</span></div>
+          </div>
+
+          <div class="toolbar toolbar-wrap">
+            <button id="export-wrong-btn" class="btn" type="button">导出错题本</button>
+            <label class="file-label file-label-inline">
+              <span>导入文件</span>
+              <input id="import-wrong-input" type="file" accept=".json,application/json">
+            </label>
+            <button id="import-wrong-btn" class="btn" type="button">导入错题本</button>
+            <button id="clear-wrong-btn" class="btn danger" type="button">清空错题本</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="wrong-table">
+              <thead>
+                <tr>
+                  <th>日语</th>
+                  <th>假名</th>
+                  <th>中文</th>
+                  <th>正确罗马音</th>
+                  <th>错误次数</th>
+                  <th>最近错误输入</th>
+                  <th>最近时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="wrong-list">
+                <tr class="empty-row"><td colspan="8">暂无错题</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>本地练习工具 · 数据保存在当前浏览器 localStorage</p>
+    </footer>
+  </div>
+
+  <script src="words.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
